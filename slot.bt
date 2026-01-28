@@ -1,0 +1,203 @@
+#!/usr/bin/env bpftrace
+
+BEGIN
+{
+    printf("Tracing srsRAN gNB complete slot processing sequence... Ctrl-C to stop.\n");
+    printf("Functions traced in order:\n");
+    printf("1. fapi_to_mac_time_msg_translator::on_slot_indication\n");
+    printf("2. mac_cell_processor::handle_slot_indication\n");
+    printf("3. mac_cell_processor::handle_slot_indication_impl\n");
+    printf("4. scheduler_impl::slot_indication\n");
+    printf("5. assemble_dl_sched_request\n");
+    printf("6. on_new_downlink_scheduler_results\n");
+    printf("7. assemble_dl_data_request\n");
+    printf("8. on_new_downlink_data\n");
+    printf("9. on_new_uplink_scheduler_results\n");
+    printf("10. on_cell_results_completion\n");
+    printf("11. update_logical_channel_dl_buffer_states\n");
+    printf("========================================\n");
+}
+
+/* -------- 1. FAPI to MAC slot indication (START OF SLOT) -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*fapi_to_mac_time_msg_translator*on_slot_indication*
+{
+    @slot_entry_start[pid, tid] = nsecs;
+    printf("[1-START] %ld: fapi_to_mac_time_msg_translator::on_slot_indication (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*fapi_to_mac_time_msg_translator*on_slot_indication*
+/@slot_entry_start[pid, tid]/
+{
+    printf("[1-END] %ld: fapi_to_mac slot_indication: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @slot_entry_start[pid, tid]) / 1000, pid, tid);
+    delete(@slot_entry_start[pid, tid]);
+}
+
+/* -------- 2. MAC Cell Processor handle_slot_indication -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*mac_cell_processor*handle_slot_indication*
+{
+    @hsi_start[pid, tid] = nsecs;
+    printf("[2-START] %ld: mac_cell_processor::handle_slot_indication (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*mac_cell_processor*handle_slot_indication*
+/@hsi_start[pid, tid]/
+{
+    printf("[2-END] %ld: mac_cell_processor::handle_slot_indication: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @hsi_start[pid, tid]) / 1000, pid, tid);
+    delete(@hsi_start[pid, tid]);
+}
+
+/* -------- 3. MAC Cell Processor handle_slot_indication_impl -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*mac_cell_processor*handle_slot_indication_impl*
+{
+    @hsi_impl_start[pid, tid] = nsecs;
+    printf("[3-START] %ld: mac_cell_processor::handle_slot_indication_impl (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*mac_cell_processor*handle_slot_indication_impl*
+/@hsi_impl_start[pid, tid]/
+{
+    printf("[3-END] %ld: mac_cell_processor::handle_slot_indication_impl: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @hsi_impl_start[pid, tid]) / 1000, pid, tid);
+    delete(@hsi_impl_start[pid, tid]);
+}
+
+/* -------- 4. Scheduler slot_indication -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*scheduler_impl*slot_indication*
+{
+    @sched_slot_start[pid, tid] = nsecs;
+    printf("[4-START] %ld: scheduler_impl::slot_indication (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*scheduler_impl*slot_indication*
+/@sched_slot_start[pid, tid]/
+{
+    printf("[4-END] %ld: scheduler_impl::slot_indication: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @sched_slot_start[pid, tid]) / 1000, pid, tid);
+    delete(@sched_slot_start[pid, tid]);
+}
+
+/* -------- 5. Assemble DL scheduling request -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_sched_request*
+{
+    @dl_sched_start[pid, tid] = nsecs;
+    printf("[5-START] %ld: assemble_dl_sched_request (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_sched_request*
+/@dl_sched_start[pid, tid]/
+{
+    printf("[5-END] %ld: assemble_dl_sched_request: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @dl_sched_start[pid, tid]) / 1000, pid, tid);
+    delete(@dl_sched_start[pid, tid]);
+}
+
+/* -------- 6. Send DL scheduler results to PHY -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*on_new_downlink_scheduler_results*
+{
+    @dl_sched_phy_start[pid, tid] = nsecs;
+    printf("[6-START] %ld: on_new_downlink_scheduler_results (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*on_new_downlink_scheduler_results*
+/@dl_sched_phy_start[pid, tid]/
+{
+    printf("[6-END] %ld: on_new_downlink_scheduler_results: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @dl_sched_phy_start[pid, tid]) / 1000, pid, tid);
+    delete(@dl_sched_phy_start[pid, tid]);
+}
+
+/* -------- 7. Assemble DL data request -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_data_request*
+{
+    @dl_data_start[pid, tid] = nsecs;
+    printf("[7-START] %ld: assemble_dl_data_request (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_data_request*
+/@dl_data_start[pid, tid]/
+{
+    printf("[7-END] %ld: assemble_dl_data_request: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @dl_data_start[pid, tid]) / 1000, pid, tid);
+    delete(@dl_data_start[pid, tid]);
+}
+
+/* -------- 8. Send DL data to PHY -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*on_new_downlink_data*
+{
+    @dl_data_phy_start[pid, tid] = nsecs;
+    printf("[8-START] %ld: on_new_downlink_data (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*on_new_downlink_data*
+/@dl_data_phy_start[pid, tid]/
+{
+    printf("[8-END] %ld: on_new_downlink_data: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @dl_data_phy_start[pid, tid]) / 1000, pid, tid);
+    delete(@dl_data_phy_start[pid, tid]);
+}
+
+/* -------- 9. Send UL scheduler results to PHY -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*on_new_uplink_scheduler_results*
+{
+    @ul_sched_phy_start[pid, tid] = nsecs;
+    printf("[9-START] %ld: on_new_uplink_scheduler_results (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*on_new_uplink_scheduler_results*
+/@ul_sched_phy_start[pid, tid]/
+{
+    printf("[9-END] %ld: on_new_uplink_scheduler_results: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @ul_sched_phy_start[pid, tid]) / 1000, pid, tid);
+    delete(@ul_sched_phy_start[pid, tid]);
+}
+
+/* -------- 10. Cell results completion (END OF CRITICAL PATH) -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*on_cell_results_completion*
+{
+    @completion_start[pid, tid] = nsecs;
+    printf("[10-START] %ld: on_cell_results_completion (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*on_cell_results_completion*
+/@completion_start[pid, tid]/
+{
+    printf("[10-END] %ld: on_cell_results_completion: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @completion_start[pid, tid]) / 1000, pid, tid);
+    printf("[CRITICAL PATH END] %ld (pid=%d tid=%d)\n", nsecs, pid, tid);
+    delete(@completion_start[pid, tid]);
+}
+
+/* -------- 11. Update DL buffer states (POST-PROCESSING) -------- */
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*update_logical_channel_dl_buffer_states*
+{
+    @buffer_update_start[pid, tid] = nsecs;
+    printf("[11-START] %ld: update_logical_channel_dl_buffer_states (pid=%d tid=%d)\n", nsecs, pid, tid);
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*update_logical_channel_dl_buffer_states*
+/@buffer_update_start[pid, tid]/
+{
+    printf("[11-END] %ld: update_logical_channel_dl_buffer_states: %ld us (pid=%d tid=%d)\n",
+           nsecs, (nsecs - @buffer_update_start[pid, tid]) / 1000, pid, tid);
+    printf("========== SLOT PROCESSING COMPLETE %ld ==========\n", nsecs);
+    delete(@buffer_update_start[pid, tid]);
+}
+
+END
+{
+    clear(@slot_entry_start);
+    clear(@hsi_start);
+    clear(@hsi_impl_start);
+    clear(@sched_slot_start);
+    clear(@dl_sched_start);
+    clear(@dl_sched_phy_start);
+    clear(@dl_data_start);
+    clear(@dl_data_phy_start);
+    clear(@ul_sched_phy_start);
+    clear(@completion_start);
+    clear(@buffer_update_start);
+    
+    printf("\nSlot processing tracing ended.\n");
+}

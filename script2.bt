@@ -1,0 +1,87 @@
+#!/usr/bin/env bpftrace
+
+BEGIN
+{
+    printf("Tracing srsRAN gNB slot processing (async-aware)... Ctrl-C to stop.\n");
+}
+
+/* -------- handle_slot_indication -------- */
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*mac_cell_processor*handle_slot_indication*
+{
+    @hsi_start[pid, tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*mac_cell_processor*handle_slot_indication*
+/@hsi_start[pid, tid]/
+{
+    printf("handle_slot_indication: %ld us (pid=%d tid=%d)\n",
+           (nsecs - @hsi_start[pid, tid]) / 1000,
+           pid, tid);
+    delete(@hsi_start[pid, tid]);
+}
+
+/* -------- handle_slot_indication_impl -------- */
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*handle_slot_indication_impl*
+{
+    @hsi_impl_start[pid, tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*handle_slot_indication_impl*
+/@hsi_impl_start[pid, tid]/
+{
+    printf("handle_slot_indication_impl: %ld us (pid=%d tid=%d)\n",
+           (nsecs - @hsi_impl_start[pid, tid]) / 1000,
+           pid, tid);
+    delete(@hsi_impl_start[pid, tid]);
+}
+
+/* -------- scheduler_impl::slot_indication -------- */
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*scheduler_impl*slot_indication*
+{
+    @slot_start[pid, tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*scheduler_impl*slot_indication*
+/@slot_start[pid, tid]/
+{
+    printf("slot_indication: %ld us (pid=%d tid=%d)\n",
+           (nsecs - @slot_start[pid, tid]) / 1000,
+           pid, tid);
+    delete(@slot_start[pid, tid]);
+}
+
+/* -------- assemble_dl_sched_request -------- */
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_sched_request*
+{
+    @sched_start[pid, tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_sched_request*
+/@sched_start[pid, tid]/
+{
+    printf("assemble_dl_sched_request: %ld us (pid=%d tid=%d)\n",
+           (nsecs - @sched_start[pid, tid]) / 1000,
+           pid, tid);
+    delete(@sched_start[pid, tid]);
+}
+
+/* -------- assemble_dl_data_request -------- */
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_data_request*
+{
+    @data_start[pid, tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_data_request*
+/@data_start[pid, tid]/
+{
+    printf("assemble_dl_data_request: %ld us (pid=%d tid=%d)\n",
+           (nsecs - @data_start[pid, tid]) / 1000,
+           pid, tid);
+    delete(@data_start[pid, tid]);
+}
+

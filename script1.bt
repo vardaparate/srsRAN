@@ -1,0 +1,71 @@
+#!/usr/bin/env bpftrace
+
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*mac_cell_processor*handle_slot_indication*
+{
+    @hsi_start[tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*mac_cell_processor*handle_slot_indication*
+/@hsi_start[tid]/
+{
+    printf("handle_slot_indication: %ld us\n",
+           (nsecs - @hsi_start[tid]) / 1000);
+    delete(@hsi_start[tid]);
+}
+
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*handle_slot_indication_impl*
+{
+    @hsi_impl_start[tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*handle_slot_indication_impl*
+/@hsi_impl_start[tid]/
+{
+    printf("handle_slot_indication_impl: %ld us\n",
+           (nsecs - @hsi_impl_start[tid]) / 1000);
+    delete(@hsi_impl_start[tid]);
+}
+
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*scheduler_impl*slot_indication*
+{
+    @slot_start[tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*scheduler_impl*slot_indication*
+/@slot_start[tid]/
+{
+    printf("slot_indication: %ld us\n",
+           (nsecs - @slot_start[tid]) / 1000);
+    delete(@slot_start[tid]);
+}
+
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_sched_request*
+{
+    @sched_start[tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_sched_request*
+/@sched_start[tid]/
+{
+    printf("assemble_dl_sched_request: %ld us\n",
+           (nsecs - @sched_start[tid]) / 1000);
+    delete(@sched_start[tid]);
+}
+
+
+uprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_data_request*
+{
+    @data_start[tid] = nsecs;
+}
+
+uretprobe:/home/varda/Documents/srsRAN_Project/build/apps/gnb/gnb:*assemble_dl_data_request*
+/@data_start[tid]/
+{
+    printf("assemble_dl_data_request: %ld us\n",
+           (nsecs - @data_start[tid]) / 1000);
+    delete(@data_start[tid]);
+}
